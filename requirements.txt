@@ -1,0 +1,4 @@
+# 只有联机服务器 / 联机客户端（ws_server.py、ws_ai_client.py、ws_headless.py）需要。
+# 桌面单机（ws_client.py）、终端（main.py）、旧版 Web（gui_server.py）均为纯标准库，无需安装任何第三方包。
+# 开发与测试环境：Python 3.14.7 + websockets 17.1
+websockets>=14,<18

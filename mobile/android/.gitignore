@@ -1,0 +1,24 @@
+# Android 工程构建产物与本机配置（不入库）
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+.idea/
+*.iml
+captures/
+.cxx/
+.kotlin/
+
+# 引擎源码副本：由 mobile/sync_engine.py 从 <repo>/ws 同步生成，不要入库（避免两份源码漂移）。
+# 注意：app/src/main/python/ 下的 m0_main.py / m2_main.py / m3_main.py / m4_main.py
+# 是 Android 端的手写入口适配器，必须入库；只忽略下面这些由 sync_engine.py 生成的副本。
+/app/src/main/python/ws/
+/app/src/main/python/__pycache__/
+/app/src/main/python/headless_game.py
+/app/src/main/python/m2_download.py
+/app/src/main/python/m3_room.py
+/app/src/main/python/m4_deck.py
+/app/src/main/python/m4_pool.py
+/app/src/main/python/m4_reparse.py

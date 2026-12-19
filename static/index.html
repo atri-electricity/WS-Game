@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>黑白双翼 · Web 对战</title>
+<style>
+  :root { --bg:#1a1d24; --panel:#242936; --panel2:#2d3342; --accent:#e8c35a; --text:#e8e8ea; --dim:#9aa0ad; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:"Microsoft YaHei","PingFang SC",sans-serif; font-size:14px; }
+  #app { max-width:1150px; margin:0 auto; padding:10px; }
+  h1 { text-align:center; color:var(--accent); margin:6px 0 10px; font-size:20px; }
+  .panel { background:var(--panel); border-radius:10px; padding:10px; margin-bottom:10px; }
+
+  /* zone rows */
+  .zone-row { display:flex; gap:8px; align-items:center; margin:4px 0; }
+  .zone-label { width:56px; color:var(--dim); font-size:12px; text-align:right; }
+  .slots { display:flex; gap:8px; flex:1; }
+  .slot { width:96px; height:134px; border-radius:6px; background:var(--panel2); border:1px dashed #4a5162; position:relative; overflow:hidden; flex-shrink:0; }
+  .slot .card { width:100%; height:100%; cursor:pointer; }
+  .slot .card img { width:100%; height:100%; object-fit:cover; border-radius:6px; display:block; }
+  .slot .card.rest img { transform:rotate(90deg) scale(1.35); }
+  .slot .card.reverse img { transform:rotate(180deg); }
+  .slot .card .overlay { position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,.72); font-size:10px; padding:2px 4px; }
+  .slot.empty { display:flex; align-items:center; justify-content:center; color:#5a6072; font-size:11px; }
+  .slot.selected { outline:3px solid var(--accent); }
+  .slot.pickable { border-color:var(--accent); border-style:solid; }
+  .slot.pickable:hover { background:#3a4152; }
+
+  /* status bar */
+  .stats { display:flex; gap:14px; flex-wrap:wrap; color:var(--text); }
+  .stats .stat b { color:var(--accent); }
+  .side-title { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+  .side-title .name { font-weight:bold; font-size:15px; }
+  .turn-mark { color:var(--accent); }
+
+  /* hand */
+  #hand { display:flex; gap:6px; overflow-x:auto; min-height:150px; padding:4px; }
+  .hand-card { width:88px; flex-shrink:0; border-radius:6px; cursor:pointer; position:relative; border:2px solid transparent; }
+  .hand-card img { width:100%; border-radius:6px; display:block; }
+  .hand-card.selected { border-color:var(--accent); }
+  .hand-card .tag { position:absolute; top:2px; left:2px; background:rgba(0,0,0,.75); font-size:9px; padding:1px 3px; border-radius:3px; }
+  .hand-card.disabled { opacity:.4; cursor:default; }
+
+  /* climax area */
+  .climax-slot { width:88px; height:122px; border-radius:6px; background:var(--panel2); border:1px dashed #4a5162; overflow:hidden; }
+  .climax-slot img { width:100%; height:100%; object-fit:cover; }
+
+  /* action area */
+  #actions { min-height:44px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button { background:#39415a; color:var(--text); border:none; border-radius:6px; padding:8px 14px; cursor:pointer; font-size:14px; }
+  button:hover { background:#485174; }
+  button.primary { background:var(--accent); color:#1a1d24; font-weight:bold; }
+  button.secondary { background:#4a5162; }
+  button.danger { background:#7a3b3b; }
+  button:disabled { opacity:.4; cursor:default; }
+
+  /* log */
+  #log { max-height:150px; overflow-y:auto; font-size:12px; color:var(--dim); }
+  #log div { padding:1px 0; border-bottom:1px solid #2a2f3c; }
+
+  /* card preview modal */
+  #preview { position:fixed; right:20px; top:20px; width:220px; z-index:50; display:none; }
+  #preview img { width:100%; border-radius:8px; box-shadow:0 4px 24px rgba(0,0,0,.6); }
+  /* [NIK-166] 行距与留白：长效果文本折行后可读性 */
+  #preview .ptext { background:rgba(0,0,0,.8); border-radius:6px; padding:8px 10px; font-size:11.5px; margin-top:4px; line-height:1.75; letter-spacing:.2px; white-space:pre-line; }
+  /* [R364/R464] 触发图标（`static/icons/<name>.png`，由 `_iconify` 从 `[[x]]` 生成） */
+  #preview .ptext img.ticon { height:1.15em; vertical-align:-0.2em; margin:0 1px; }
+
+  /* start screen */
+  #start { text-align:center; padding:30px; }
+  #start select, #start input { background:#2d3342; color:var(--text); border:1px solid #4a5162; border-radius:6px; padding:8px; font-size:14px; margin:6px; min-width:280px; }
+  #start .row { margin:10px 0; }
+  .mode-btn { padding:12px 24px; margin:6px; }
+  .mode-btn.active { background:var(--accent); color:#1a1d24; }
+  .toast { color:var(--accent); margin-top:10px; }
+  .hp { position:absolute; top:0; right:0; font-size:9px; background:rgba(0,0,0,.7); padding:1px 3px; border-radius:0 6px 0 0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>🦋 黑白双翼（Weiß Schwarz）· Web 对战</h1>
+
+  <!-- start screen -->
+  <div id="start" class="panel">
+    <div class="row">
+      <button class="mode-btn active" id="m1" onclick="setMode(1)">玩家 vs AI</button>
+      <button class="mode-btn" id="m2" onclick="setMode(2)">AI vs AI</button>
+    </div>
+    <div class="row">
+      <select id="deck1"></select>
+      <span>对</span>
+      <select id="deck2"></select>
+    </div>
+    <div class="row">
+      <button class="primary" onclick="startGame()">开始对战</button>
+    </div>
+    <div class="toast" id="startMsg"></div>
+  </div>
+
+  <!-- game screen -->
+  <div id="game" style="display:none">
+    <!-- opponent -->
+    <div class="panel">
+      <div class="side-title"><span class="name" id="oppName"></span><span id="oppTurn"></span></div>
+      <div class="stats" id="oppStats"></div>
+      <div class="zone-row"><div class="zone-label">高潮区</div><div class="slots"><div class="climax-slot" id="oppClimax"></div></div></div>
+      <div class="zone-row"><div class="zone-label">前排</div><div class="slots" id="oppFront"></div></div>
+      <div class="zone-row"><div class="zone-label">后排</div><div class="slots" id="oppBack"></div></div>
+    </div>
+
+    <!-- mine -->
+    <div class="panel">
+      <div class="zone-row"><div class="zone-label">前排</div><div class="slots" id="myFront"></div></div>
+      <div class="zone-row"><div class="zone-label">后排</div><div class="slots" id="myBack"></div></div>
+      <div class="zone-row"><div class="zone-label">高潮区</div><div class="slots"><div class="climax-slot" id="myClimax"></div></div></div>
+      <div class="side-title"><span class="name" id="myName"></span><span id="myTurn"></span></div>
+      <div class="stats" id="myStats"></div>
+    </div>
+
+    <!-- hand -->
+    <div class="panel">
+      <div style="margin-bottom:4px"><b>手牌</b> <span id="handHint" style="color:var(--dim);font-size:12px"></span></div>
+      <div id="hand"></div>
+    </div>
+
+    <!-- actions -->
+    <div class="panel"><div id="actions"></div></div>
+
+    <!-- log -->
+    <div class="panel"><div id="log"></div></div>
+  </div>
+</div>
+
+<div id="preview"><img id="pvImg" alt=""><div class="ptext" id="pvText"></div><button id="pvToggle" class="mini" onclick="togglePreviewZh()" style="display:none">显示原文</button></div>
+
+<script>
+"use strict";
+let mode = 1;
+let state = null;
+let ui = null;   // pending UI state
+
+function setMode(m) {
+  mode = m;
+  document.getElementById("m1").classList.toggle("active", m === 1);
+  document.getElementById("m2").classList.toggle("active", m === 2);
+}
+
+async function api(path, body) {
+  const opt = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
+  const r = await fetch(path, opt);
+  return r.json();
+}
+
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+async function loadDecks() {
+  const d = await api("/api/decks");
+  const s1 = document.getElementById("deck1"), s2 = document.getElementById("deck2");
+  s1.innerHTML = ""; s2.innerHTML = "";
+  for (const k of Object.keys(d)) {
+    s1.innerHTML += `<option value="${esc(k)}">${esc(k)} (${d[k]})</option>`;
+    s2.innerHTML += `<option value="${esc(k)}">${esc(k)} (${d[k]})</option>`;
+  }
+}
+
+async function startGame() {
+  const d1 = document.getElementById("deck1").value;
+  const d2 = document.getElementById("deck2").value;
+  document.getElementById("startMsg").textContent = "正在开始对局…";
+  const r = await api("/api/newgame", { mode: String(mode), p1: d1, p2: d2 });
+  if (r.ok) {
+    document.getElementById("start").style.display = "none";
+    document.getElementById("game").style.display = "block";
+    ui = null;
+    poll();
+  } else {
+    document.getElementById("startMsg").textContent = "开局失败：" + (r.error || "");
+  }
+}
+
+// ---------- rendering ----------
+function makeCardEl(info, opts) {
+  opts = opts || {};
+  const div = document.createElement("div");
+  div.className = "card";
+  div.dataset.id = info.id;
+  div.innerHTML = `<img src="${info.img}" onerror="this.style.visibility='hidden'" alt="">`
+    + `<div class="hp">L${info.level} 攻${info.power}</div>`
+    + (info.state === "rest" ? `<div class="overlay">↺ ${info.name}</div>` : info.state === "reverse" ? `<div class="overlay">↻ ${info.name}</div>` : "");
+  if (info.state === "rest") div.classList.add("rest");
+  if (info.state === "reverse") div.classList.add("reverse");
+  div.title = `${info.name}  L${info.level} 费${info.cost} 攻${info.power} 魂${info.soul}`;
+  div.onmouseenter = (e) => showPreview(info, e);
+  div.onmouseleave = hidePreview;
+  if (opts.onclick) div.onclick = (e) => { e.stopPropagation(); opts.onclick(info); };
+  return div;
+}
+
+function renderSlot(container, info, opts) {
+  container.innerHTML = "";
+  if (!info) {
+    const d = document.createElement("div");
+    d.className = "slot empty";
+    d.textContent = "空";
+    container.appendChild(d);
+    return;
+  }
+  const d = document.createElement("div");
+  d.className = "slot" + (opts && opts.pickable ? " pickable" : "") + (opts && opts.selected ? " selected" : "");
+  d.appendChild(makeCardEl(info, opts));
+  container.appendChild(d);
+}
+
+function renderStage() {
+  const s = state;
+  // identify my side
+  const me = s.mode === "1" ? Object.keys(s.players).find(n => s.players[n].is_ai === false) : Object.keys(s.players)[0];
+  const ai = s.mode === "1" ? Object.keys(s.players).find(n => s.players[n].is_ai === true) : Object.keys(s.players)[1];
+  const oppName = ai;
+  const myName = me;
+  document.getElementById("oppName").textContent = "对手 · " + oppName;
+  document.getElementById("myName").textContent = "我方 · " + myName;
+  document.getElementById("oppTurn").textContent = s.turn_player === oppName ? "◆ 当前回合" : "";
+  document.getElementById("myTurn").textContent = s.turn_player === myName ? "◆ 当前回合" : "";
+
+  const oppP = s.players[oppName], myP = s.players[myName];
+  document.getElementById("oppStats").innerHTML = statHtml(oppP);
+  document.getElementById("myStats").innerHTML = statHtml(myP);
+  document.getElementById("oppClimax").innerHTML = climaxHtml(oppP.climax);
+  document.getElementById("myClimax").innerHTML = climaxHtml(myP.climax);
+
+  const oppStage = s.stages[oppName], myStage = s.stages[myName];
+  for (let i = 0; i < 3; i++) renderSlot(document.getElementById("oppFront").children[i] || addSlot("oppFront"), oppStage[i], stageOpts(oppStage[i], "opp", i));
+  for (let i = 3; i < 5; i++) renderSlot(document.getElementById("oppBack").children[i - 3] || addSlot("oppBack"), oppStage[i], stageOpts(oppStage[i], "opp", i));
+  for (let i = 0; i < 3; i++) renderSlot(document.getElementById("myFront").children[i] || addSlot("myFront"), myStage[i], stageOpts(myStage[i], "my", i));
+  for (let i = 3; i < 5; i++) renderSlot(document.getElementById("myBack").children[i - 3] || addSlot("myBack"), myStage[i], stageOpts(myStage[i], "my", i));
+}
+
+function addSlot(zoneId) {
+  const s = document.createElement("div");
+  s.className = "slot";
+  document.getElementById(zoneId).appendChild(s);
+  return s;
+}
+
+function statHtml(p) {
+  return `<span class="stat">等级 <b>${p.level}</b></span>`
+    + `<span class="stat">时钟 <b>${p.clock}</b>/7</span>`
+    + `<span class="stat">费用 <b>${p.stock}</b></span>`
+    + `<span class="stat">手牌 <b>${p.hand}</b></span>`
+    + `<span class="stat">牌库 <b>${p.deck}</b></span>`
+    + `<span class="stat">等待室 <b>${p.waiting}</b></span>`;
+}
+
+function climaxHtml(list) {
+  if (!list.length) return "";
+  const c = list[0];
+  return `<img src="${c.img}" onerror="this.style.visibility='hidden'" alt="" style="width:100%;height:100%;object-fit:cover">`;
+}
+
+function renderHand() {
+  const h = document.getElementById("hand");
+  h.innerHTML = "";
+  if (!state.hand) return;
+  state.hand.forEach((c, i) => {
+    const d = document.createElement("div");
+    d.className = "hand-card";
+    d.innerHTML = `<img src="${c.img}" onerror="this.style.visibility='hidden'" alt=""><div class="tag">L${c.level}费${c.cost}</div>`;
+    d.title = `${c.name}  L${c.level} 费${c.cost} 攻${c.power} 魂${c.soul}  ${c.traits.join("/")}`;
+    d.onmouseenter = (e) => showPreview(c, e);
+    d.onmouseleave = hidePreview;
+    if (ui && ui.onHand) ui.onHand(d, c, i);
+    h.appendChild(d);
+  });
+}
+
+function renderLog() {
+  const el = document.getElementById("log");
+  el.innerHTML = (state.logs || []).map(l => `<div>${esc(l)}</div>`).join("");
+  el.scrollTop = el.scrollHeight;
+}
+
+// ---------- pending UIs ----------
+function stageOpts(info, side, pos) {
+  const opts = {};
+  if (ui && ui.onStage) ui.onStage(opts, info, side, pos);
+  return opts;
+}
+
+function renderActions() {
+  const el = document.getElementById("actions");
+  el.innerHTML = "";
+  ui = null;
+  const p = state.pending;
+  const hint = document.getElementById("handHint");
+  hint.textContent = "";
+
+  if (!p) {
+    if (state.done) {
+      el.innerHTML = `<span style="color:var(--accent);font-weight:bold">${esc(state.winner ? "🎉 " + state.winner + " 获胜！" : "平局")}</span>`;
+      el.innerHTML += ` <button onclick="location.reload()">再来一局</button>`;
+    } else {
+      el.innerHTML = `<span style="color:var(--dim)">AI 正在思考…（回合 ${state.turn}）</span>`;
+    }
+    return;
+  }
+
+  if (p.type === "mulligan") {
+    let sel = new Set();
+    hint.textContent = "置换：选择要换掉的手牌（可多选）";
+    ui = { onHand: (d, c, i) => {
+      d.onclick = () => { if (sel.has(i)) { sel.delete(i); d.classList.remove("selected"); } else { sel.add(i); d.classList.add("selected"); } };
+    }};
+    const btn = mk("button", "确认置换（换掉选中）", "primary", () => submit({ cards: [...sel] }));
+    const btn2 = mk("button", "不置换", "secondary", () => submit({ cards: [] }));
+    el.append(btn, btn2);
+    return;
+  }
+  if (p.type === "clock") {
+    hint.textContent = "时钟阶段：选择 1 张手牌放入时钟并抽 2 张";
+    let sel = null;
+    ui = { onHand: (d, c, i) => { d.onclick = () => { sel = i; markHandSelected(d); }; } };
+    el.append(mk("button", "放入时钟", "primary", () => submit(sel)), mk("button", "跳过", "secondary", () => submit(null)));
+    return;
+  }
+  if (p.type === "main") {
+    hint.textContent = "主要阶段：点击手牌出牌，点击场上角色使用能力";
+    ui = {};
+    let selHand = null;
+    let moveFrom = null;
+    const stageClick = (opts, info, side, pos) => {
+      if (side !== "my") return;
+      if (selHand !== null && info) {
+        opts.pickable = true;
+        opts.onclick = () => submit({ action: "play", hand: selHand, pos });
+      } else if (moveFrom !== null) {
+        opts.pickable = true;
+        opts.onclick = () => submit({ action: "move", from: moveFrom, to: pos });
+      } else if (info && ui.actsByPos && ui.actsByPos[pos] && ui.actsByPos[pos].length) {
+        opts.pickable = true;
+        opts.onclick = () => {
+          const acts = ui.actsByPos[pos];
+          const ab = acts[0];
+          submit({ action: "act", pos, idx: ab.idx });
+        };
+      }
+    };
+    ui.onStage = stageClick;
+    ui.actsByPos = {};
+    (p.acts || []).forEach(a => { (ui.actsByPos[a.pos] = ui.actsByPos[a.pos] || []).push(a); });
+    ui.onHand = (d, c, i) => {
+      const isChar = c.type === "character";
+      const isEvent = c.type === "event";
+      if (!isChar && !isEvent) { d.classList.add("disabled"); return; }
+      d.onclick = () => {
+        if (isEvent) { submit({ action: "event", hand: i }); return; }
+        selHand = i; markHandSelected(d);
+        hint.textContent = `已选 ${c.name}，点击前排/后排空位或角色处放置（可覆盖）`;
+      };
+    };
+    el.append(mk("button", "使用能力/移动", "secondary", () => {
+      moveFrom = moveFrom === null ? "PICK" : null;
+      if (moveFrom === "PICK") {
+        hint.textContent = "选择要移动的角色（再点目标位置）";
+        ui.stageMode = "move-pick";
+      }
+    }));
+    el.append(mk("button", "结束主阶段", "primary", () => submit({ action: "end" })));
+    return;
+  }
+  if (p.type === "climax") {
+    hint.textContent = "高潮阶段：选择手牌中的高潮放入高潮区";
+    let sel = null;
+    ui = { onHand: (d, c, i) => {
+      if (c.type !== "climax") { d.classList.add("disabled"); return; }
+      d.onclick = () => { sel = i; markHandSelected(d); };
+    }};
+    el.append(mk("button", "放入高潮区", "primary", () => submit(sel)), mk("button", "跳过", "secondary", () => submit(null)));
+    return;
+  }
+  if (p.type === "attack") {
+    hint.textContent = "攻击阶段：选择攻击者（最多 3 次）";
+    ui = { onStage: (opts, info, side, pos) => {
+      if (side !== "my" || !info) return;
+      const atk = (p.attackers || []).find(a => a.pos === pos);
+      if (!atk) return;
+      opts.pickable = true;
+      opts.onclick = () => {
+        if (!atk.facing) { submit({ pos, type: "direct" }); return; }
+        // show type choice
+        el.innerHTML = "";
+        const lbl = document.createElement("div");
+        lbl.style.margin = "6px 0";
+        lbl.textContent = `${atk.name}（攻${atk.power} 魂${atk.soul}） 攻击 ${atk.facing.name}（攻${atk.facing.power}）`;
+        el.append(lbl);
+        el.append(mk("button", "正面攻击", "primary", () => submit({ pos, type: "frontal" })));
+        el.append(mk("button", "侧击（魂-" + atk.facing.level + "）", "secondary", () => submit({ pos, type: "side" })));
+        el.append(mk("button", "取消", "secondary", () => renderActions()));
+      };
+    }};
+    el.append(mk("button", "结束攻击", "secondary", () => submit(null)));
+    return;
+  }
+  if (p.type === "counter") {
+    hint.textContent = "反击步骤：可用 1 张助太刀";
+    let sel = null;
+    ui = { onHand: (d, c, i) => {
+      const b = (p.backups || []).find(x => x.hand === i);
+      if (!b) { d.classList.add("disabled"); return; }
+      d.onclick = () => { sel = i; markHandSelected(d); };
+    }};
+    const info = `${p.attacker.name}(${p.attacker.power}) 攻击 ${p.defender.name}(${p.defender.power})`;
+    el.append(document.createTextNode(info + "  "));
+    el.append(mk("button", "使用助太刀", "primary", () => submit(sel)), mk("button", "不使用", "secondary", () => submit(null)));
+    return;
+  }
+  if (p.type === "encore") {
+    el.append(document.createTextNode(`再演 ${p.card.name}？（费用 ${p.stock}）`));
+    el.append(mk("button", "再演（3费）", "primary", () => submit(true)), mk("button", "不演", "secondary", () => submit(false)));
+    return;
+  }
+  if (p.type === "yesno") {
+    el.append(document.createTextNode(p.prompt + "  "));
+    el.append(mk("button", "是", "primary", () => submit(true)), mk("button", "否", "secondary", () => submit(false)));
+    return;
+  }
+  if (p.type === "choose") {
+    hint.textContent = p.prompt;
+    let sel = new Set();
+    ui = { onHand: (d, c, i) => {
+      d.onclick = () => {
+        if (sel.has(i)) { sel.delete(i); d.classList.remove("selected"); }
+        else if (sel.size < p.max) { sel.add(i); d.classList.add("selected"); }
+      };
+    }};
+    el.append(mk("button", `确认（选 ${p.min}-${p.max} 张）`, "primary", () => submit([...sel])));
+    if (p.min === 0) el.append(mk("button", "不选", "secondary", () => submit([])));
+    return;
+  }
+  if (p.type === "option") {
+    el.append(document.createTextNode(p.prompt + "  "));
+    p.options.forEach((o, i) => el.append(mk("button", o, i === 0 ? "primary" : "secondary", () => submit(i))));
+    return;
+  }
+  if (p.type === "levelup") {
+    hint.textContent = "升级！从时钟底部 7 张选 1 张进等级区（决定颜色）";
+    let sel = 0;
+    const show = () => {
+      el.innerHTML = "";
+      const c = p.cards[sel];
+      el.append(document.createTextNode(`选择：${c.name}（${c.color}色）  `));
+      el.append(mk("button", "上一个", "secondary", () => { sel = (sel + p.cards.length - 1) % p.cards.length; show(); }));
+      el.append(mk("button", "下一个", "secondary", () => { sel = (sel + 1) % p.cards.length; show(); }));
+      el.append(mk("button", "确认", "primary", () => submit(c)));
+    };
+    show();
+    return;
+  }
+}
+
+function mk(tag, text, cls, onclick) {
+  const b = document.createElement(tag);
+  b.textContent = text;
+  if (cls) b.className = cls;
+  b.onclick = onclick;
+  return b;
+}
+
+function markHandSelected(d) {
+  document.querySelectorAll(".hand-card.selected").forEach(x => x.classList.remove("selected"));
+  d.classList.add("selected");
+}
+
+async function submit(decision) {
+  await api("/api/action", decision);
+  ui = null;
+  await poll();
+}
+
+// ---------- preview ----------
+let _pvInfo = null, _pvZh = true;
+// [NIK-170] 效果文本按能力断行（『』/“”/[…] 内的【…】不算新能力段），与桌面端同口径：
+//   嵌套块 `[【自】…]` 的换行提前到 `[` 之前，保证「[【」不被拆开
+function _abLines(s) {
+  let out = "", q = 0, br = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === "【" && q === 0 && out && !out.endsWith("\n")) {
+      const j = s.indexOf("】", i);
+      const mk = j >= 0 ? s.slice(i, j + 1) : "";
+      // [R263] 嵌套块 `[…]` 内不断行（`[【` 整块跟在前文后面）
+      if (br === 0 && (mk === "【永】" || mk === "【自】" || mk === "【起】")) out += "\n";
+    }
+    out += c;
+    if (c === "『" || c === "「" || c === "“") q++;
+    else if (c === "』" || c === "」" || c === "”") q = Math.max(0, q - 1);
+    // [R271] 半角 `[]` 与全角 `［］`（费用括号）都算嵌套 —— 否则 `获得能力［【起】…` 会在 `［` 后断行
+    else if (c === "[" || c === "［") br++;
+    else if (c === "]" || c === "］") br = Math.max(0, br - 1);
+  }
+  return out;
+}
+
+// [R364/R464] 触发图标：`[[x]]` ⇒ `static/icons/x.png`；素材缺失时 `onerror` 回退成中文文字。
+//   词表与 `ws/zh_desc.py` 的 `_TRIG_ICON_TXT` 同源。
+const _ICON_TXT = {choice:"选择",treasure:"宝藏",gate:"门",soul:"魂",standby:"待机",shot:"狙击",
+                   draw:"抽卡",salvage:"回收",bounce:"弹回",focus:"集中",stock:"库存",
+                   discovery:"镜",chance:"机会"};
+function _iconify(s) {
+  const esc0 = String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return esc0.replace(/\[\[([a-z0-9_]+)\]\]/g, (m, n) => {
+    // [R464] `soulsoul`（双魂）不单独做素材 ⇒ 放**两个 `soul` 图标**（用户口径）
+    const names = (n === "soulsoul") ? ["soul", "soul"] : [n];
+    const t = _ICON_TXT[n] || n;
+    return names.map(x => `<img class="ticon" src="static/icons/${x}.png" alt="${t}" onerror="this.replaceWith('${t}')">`).join("");
+  });
+}
+function _pvRender() {
+  const info = _pvInfo;
+  if (!info) return;
+  const body = _abLines((_pvZh && info.text_zh) ? info.text_zh : (info.text || ""));
+  document.getElementById("pvText").innerHTML = _iconify(`${info.name}\nL${info.level} 费${info.cost} 攻${info.power} 魂${info.soul}\n${info.traits.join("/")}\n${body}`);
+}
+function togglePreviewZh() {
+  _pvZh = !_pvZh;
+  _pvRender();
+  const btn = document.getElementById("pvToggle");
+  if (btn) btn.textContent = _pvZh ? "显示原文" : "显示中文";
+}
+function showPreview(info, e) {
+  const pv = document.getElementById("preview");
+  document.getElementById("pvImg").src = info.img;
+  _pvInfo = info;
+  _pvZh = !!info.text_zh;
+  _pvRender();
+  const btn = document.getElementById("pvToggle");
+  if (btn) {
+    btn.style.display = info.text_zh ? "inline-block" : "none";
+    btn.textContent = _pvZh ? "显示原文" : "显示中文";
+  }
+  pv.style.display = "block";
+}
+function hidePreview() { document.getElementById("preview").style.display = "none"; }
+
+// ---------- polling ----------
+async function poll() {
+  try {
+    state = await api("/api/state");
+  } catch (e) { return; }
+  renderActions();   // set ui first
+  renderStage();
+  renderHand();
+  renderLog();
+}
+
+setInterval(poll, 600);
+loadDecks();
+</script>
+</body>
+</html>

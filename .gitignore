@@ -1,0 +1,107 @@
+# ============================================================
+# 凭证 / 本机配置 —— 绝不提交
+# ============================================================
+llm_config.json
+*.credentials*
+.env
+.env.*
+data_paths.json
+cloudflared_url.txt
+
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ============================================================
+# 打包 / 构建产物
+# ============================================================
+build/
+dist/
+*.spec
+*.apk
+*.aab
+.kotlin/
+.idea/
+.vscode/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ============================================================
+# 运行期状态与缓存（首次运行自动生成）
+# ============================================================
+ui_scale.json
+crash_log.txt
+update_log.txt
+*.log
+*.pid
+img_index_cache.json
+parse_status_cache.json
+*.tmp
+
+# ============================================================
+# 卡牌数据 / 卡图 / 训练数据 —— 不随仓库分发（体积 + 版权）
+# ============================================================
+jp_data/*
+!jp_data/README.md
+jp_img/
+ws_data/
+wsr_data/
+train_data/
+runs/
+backups/
+version/
+_shots/
+_repro/
+*.pkl
+*.pth
+*.jsonl
+*.jsonl.gz
+unknown_effects.jsonl
+pr_cards.json
+*.zip
+
+# ============================================================
+# 开发期一次性脚本 / 探针 / 临时文件（原工作区约定）
+# ============================================================
+_probe_*.py
+_verify_*.py
+_apply_*.py
+_tmp_*
+_try_*.py
+_scan_*.py
+_audit_*.py
+_diag_*.py
+_dbg_*.py
+_run_*.py
+_ab_tmp_*/
+_ab_*.py
+_bisect_tmp/
+_devtmp/
+_check_all_logs/
+_*.bak*
+*.bak
+*.bak_*
+*.cur
+*.charbak
+*.pre*
+*_out.txt
+
+# ============================================================
+# Android 生成物（与 mobile/android/.gitignore 一致）
+# ============================================================
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/local.properties
+mobile/android/app/src/main/python/ws/

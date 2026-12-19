@@ -1,0 +1,548 @@
+{
+ "version": "2026年度後期",
+ "source": "https://ws-tcg.com/rules/deck_rule/",
+ "updated": "2026-10-02",
+ "formats": {
+  "neo": {
+   "banned": [
+    "SY/W08-T16",
+    "SY/W08-097",
+    "BD/W54-021",
+    "SAO/S100-011",
+    "SAO/S100-011S",
+    "LSP/W92-062",
+    "HOL/W104-099",
+    "HOL/W104-099S",
+    "OVL/S99-032",
+    "OVL/S99-032S"
+   ],
+   "groups": [
+    {
+     "name": "水着の杏",
+     "series": "ダ・カーポ＆Dal Segno",
+     "limit_type": "3種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "DC/W01-091",
+      "DC/WC01-091",
+      "DC/W81-P02S",
+      "DC/W128-P09",
+      "DC/W128-P09S",
+      "DC/W01-095",
+      "DC/WC01-095",
+      "DC/W81-P01S",
+      "DC/W128-096",
+      "DC/W128-096S",
+      "DC/W128-096SP"
+     ]
+    },
+    {
+     "name": "陽炎型駆逐艦7番艦 初風",
+     "series": "艦隊これくしょん -艦これ-",
+     "limit_type": "2種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "KC/S25-006",
+      "KC/S42-105",
+      "KC/S25-056"
+     ]
+    },
+    {
+     "name": "キラキラを求めて 香澄",
+     "series": "・CX：指定なし",
+     "limit_type": "1枚まで使用可",
+     "max": 1,
+     "desc": "限制",
+     "ids": [
+      "BD/W47-P28",
+      "BD/W47-P28S"
+     ]
+    },
+    {
+     "name": "市ヶ谷有咲",
+     "series": "BD/W47-P28S",
+     "limit_type": "3種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "BD/W47-082",
+      "BD/W47-082SP",
+      "BD/W54-065",
+      "BD/WE42-P36",
+      "BD/W125-063",
+      "BD/W125-063S",
+      "BD/W125-010",
+      "BD/W125-010S"
+     ]
+    },
+    {
+     "name": "見守る者 学園長",
+     "series": "ひなろじ ～from Luck ＆ Logic～",
+     "limit_type": "1枚まで使用可",
+     "max": 1,
+     "desc": "限制",
+     "ids": [
+      "HLL/WE29-11"
+     ]
+    },
+    {
+     "name": "銀糸錬金 天使の詩 イリヤ",
+     "series": "Fate",
+     "limit_type": "3種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "FS/S34-078",
+      "FS/S34-078S",
+      "FS/S77-079",
+      "FS/S77-079S",
+      "FS/S36-P03",
+      "FS/S64-063",
+      "FS/S64-063S"
+     ]
+    },
+    {
+     "name": "&#8220;最悪の精霊&#8221;狂三",
+     "series": "デート・ア・ライブ",
+     "limit_type": "2枚まで使用可",
+     "max": 2,
+     "desc": "限制",
+     "ids": [
+      "DAL/W79-053",
+      "DAL/W79-053SEC",
+      "DAL/W131-P04S"
+     ]
+    },
+    {
+     "name": "ソングフォーオール!!",
+     "series": "LSP/W92-062",
+     "limit_type": "2種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "LSP/W92-038",
+      "LSP/W92-083",
+      "LSP/W92-083S"
+     ]
+    },
+    {
+     "name": "&#8220;その笑顔を守るために&#8221;叶星",
+     "series": "アサルトリリィ",
+     "limit_type": "3枚まで使用可",
+     "max": 3,
+     "desc": "限制",
+     "ids": [
+      "ALL/S90-008",
+      "ALL/S90-008SP"
+     ]
+    },
+    {
+     "name": "走り出す恋心 中野 二乃",
+     "series": "五等分の花嫁",
+     "limit_type": "2枚まで使用可",
+     "max": 2,
+     "desc": "限制",
+     "ids": [
+      "HY/W90-052",
+      "HY/W90-052SSP"
+     ]
+    },
+    {
+     "name": "微睡の中 中野 一花",
+     "series": "5HY/W90-052SSP",
+     "limit_type": "3種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "HY/W90-061",
+      "HY/W90-061S",
+      "HY/W101-081",
+      "HY/W101-081HYR",
+      "HY/WE43-23",
+      "HY/WE43-23IGP"
+     ]
+    },
+    {
+     "name": "未来へと踏み出す一歩 がうる・ぐら",
+     "series": "HOL/W104-099S",
+     "limit_type": "2枚まで使用可",
+     "max": 2,
+     "desc": "限制",
+     "ids": [
+      "HOL/W104-113",
+      "HOL/W104-113S",
+      "HOL/W104-113SP"
+     ]
+    },
+    {
+     "name": "姫森ルーナ",
+     "series": "HOL/W104-113SP",
+     "limit_type": "4種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "HOL/W91-057",
+      "HOL/W91-057S",
+      "HOL/W91-105",
+      "HOL/W91-105S",
+      "HOL/W104-040",
+      "HOL/W104-040S",
+      "HOL/W104-040SSP",
+      "HOL/W104-069",
+      "HOL/W104-069S",
+      "HOL/W104-069SSP"
+     ]
+    },
+    {
+     "name": "夢見る高校生 蘭堂",
+     "series": "D_CIDE TRAUMEREI",
+     "limit_type": "3枚まで使用可",
+     "max": 3,
+     "desc": "限制",
+     "ids": [
+      "DCT/S86-079",
+      "DCT/S86-079SP"
+     ]
+    },
+    {
+     "name": "最高のアイドル ありや",
+     "series": "DCT/S86-079SP",
+     "limit_type": "3種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "DCT/S86-002",
+      "DCT/S86-002SP",
+      "DCT/S86-076",
+      "DCT/S86-076SP",
+      "DCT/S86-088"
+     ]
+    },
+    {
+     "name": "精神操作の吐息 アウラ",
+     "series": "OVL/S99-032S",
+     "limit_type": "4種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "OVL/S62-106",
+      "OVL/SE54-31OLR",
+      "OVL/S99-104",
+      "OVL/SE54-57",
+      "OVL/SE54-57OLR",
+      "OVL/SE54-57EX",
+      "OVL/SE54-61",
+      "OVL/SE54-61OLR",
+      "OVL/SE54-61SP"
+     ]
+    },
+    {
+     "name": "思い出とたい焼き あゆ",
+     "series": "Key",
+     "limit_type": "4種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "Kka/W102-003",
+      "Kka/W102-003SP",
+      "Kdb/W102-068",
+      "Kdb/W102-068S",
+      "Kai/W102-077",
+      "Kai/W102-077SP",
+      "Ksm/W102-037",
+      "Ksm/W102-037S"
+     ]
+    },
+    {
+     "name": "&#8220;爆炎の支配者&#8221;シズ",
+     "series": "転生したらスライムだった件",
+     "limit_type": "4種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "TSK/S70-065",
+      "TSK/S70-065SP",
+      "TSK/S101-052",
+      "TSK/S101-052S",
+      "TSK/S101-054",
+      "TSK/S101-054S",
+      "TSK/S101-077",
+      "TSK/S101-077SP"
+     ]
+    },
+    {
+     "name": "公安対魔特異4課 早川アキ",
+     "series": "チェンソーマン",
+     "limit_type": "2枚まで使用可",
+     "max": 2,
+     "desc": "限制",
+     "ids": [
+      "CSM/S96-029",
+      "CSM/S96-029S"
+     ]
+    },
+    {
+     "name": "同盟結成 姫野",
+     "series": "CSM/S96-029S",
+     "limit_type": "2種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "CSM/S96-085",
+      "CSM/S96-086",
+      "CSM/S96-086S"
+     ]
+    },
+    {
+     "name": "甘美の零龍喚士・ネイ",
+     "series": "パズル＆ドラゴンズ",
+     "limit_type": "1枚まで使用可",
+     "max": 1,
+     "desc": "限制",
+     "ids": [
+      "PAD/S105-003",
+      "PAD/S105-003SP"
+     ]
+    },
+    {
+     "name": "君と過ごした一年間 桜島 麻衣",
+     "series": "青春ブタ野郎シリーズ",
+     "limit_type": "2枚まで使用可",
+     "max": 2,
+     "desc": "限制",
+     "ids": [
+      "SBY/W114-049",
+      "SBY/W114-049ABR",
+      "SBY/W114-049OFR"
+     ]
+    },
+    {
+     "name": "伸ばす手に乗せるのは 風野灯織",
+     "series": "アイドルマスター シャイニーカラーズ",
+     "limit_type": "1枚まで使用可",
+     "max": 1,
+     "desc": "限制",
+     "ids": [
+      "ISC/S110-009",
+      "ISC/S110-009SP"
+     ]
+    },
+    {
+     "name": "たそかれスワッグ 八宮めぐる",
+     "series": "ISC/S110-009SP",
+     "limit_type": "4種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "ISC/S110-004",
+      "ISC/S110-004OFR",
+      "ISC/S110-004SSP",
+      "ISC/S110-038",
+      "ISC/S110-038SP",
+      "ISC/S110-061",
+      "ISC/S110-061OFR",
+      "ISC/S110-061SSP",
+      "ISC/S110-093",
+      "ISC/S110-093WIR"
+     ]
+    },
+    {
+     "name": "その心意気を買って 神代類",
+     "series": "プロジェクトセカイ カラフルステージ！ feat. 初音ミク",
+     "limit_type": "2種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "PJS/S109-001",
+      "PJS/S109-001SSP",
+      "PJS/S109-060",
+      "PJS/S109-060SSP"
+     ]
+    },
+    {
+     "name": "&#8220;ツナギをまとった天使&#8221;リタ",
+     "series": "アリス・ギア・アイギス",
+     "limit_type": "5種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "AGS/W108-005",
+      "AGS/W108-005SP",
+      "AGS/W108-009",
+      "AGS/W108-009S",
+      "AGS/W108-032",
+      "AGS/W108-032SP",
+      "AGS/W108-034",
+      "AGS/W108-034S",
+      "AGS/W108-038",
+      "AGS/W108-038S"
+     ]
+    },
+    {
+     "name": "シニカルガール ナイスネイチャ",
+     "series": "ウマ娘 プリティーダービー",
+     "limit_type": "3種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "UMA/W106-T11",
+      "UMA/W106-T11R",
+      "UMA/W106-035",
+      "UMA/W106-035S",
+      "UMA/W106-131",
+      "UMA/W106-131SP"
+     ]
+    },
+    {
+     "name": "&#8220;おわり&#8221;のない映画",
+     "series": "クレヨンしんちゃん",
+     "limit_type": "1枚まで使用可",
+     "max": 1,
+     "desc": "限制",
+     "ids": [
+      "CS/S114-047",
+      "CS/S114-047S"
+     ]
+    },
+    {
+     "name": "パジャマパーティー レム",
+     "series": "Re:ゼロから始める異世界生活",
+     "limit_type": "3種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "RZ/S116-P09S",
+      "RZ/S116-P09EX",
+      "RZ/S116-078",
+      "RZ/S116-078S",
+      "RZ/S116-078SP",
+      "RZ/S116-083",
+      "RZ/S116-083S"
+     ]
+    },
+    {
+     "name": "Dream Believers 百生 吟子",
+     "series": "ラブライブ！蓮ノ空女学院スクールアイドルクラブ",
+     "limit_type": "4種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "LHS/W122-002",
+      "LHS/W122-002S",
+      "LHS/W122-002EX",
+      "LHS/W122-009",
+      "LHS/W122-009S",
+      "LHS/W122-009SP",
+      "LHS/W122-012",
+      "LHS/W122-012S",
+      "LHS/W122-050",
+      "LHS/W122-050S"
+     ]
+    },
+    {
+     "name": "アイヴイ 月村手毬",
+     "series": "学園アイドルマスター",
+     "limit_type": "2枚まで使用可",
+     "max": 2,
+     "desc": "限制",
+     "ids": [
+      "GIM/W124-071a",
+      "GIM/W124-071b",
+      "GIM/W124-071EX",
+      "GIM/W124-071S",
+      "GIM/W124-071SP"
+     ]
+    },
+    {
+     "name": "君と出会い、夢に翔ける 花海咲季",
+     "series": "GIM/W124-071SP",
+     "limit_type": "2種選抜",
+     "max": 1,
+     "desc": "选拔",
+     "ids": [
+      "GIM/W124-045",
+      "GIM/W124-045S",
+      "GIM/W124-007",
+      "GIM/W124-007S",
+      "GIM/W124-007SP",
+      "GIM/W124-P09"
+     ]
+    }
+   ]
+  },
+  "standard": {
+   "banned": [
+    "DC/W01-E18",
+    "DC/WC01-E18",
+    "DC/WE08-45",
+    "SK/WE05-27",
+    "DS/W46-116",
+    "ZM/W03-057",
+    "MM/W17-067",
+    "BD/W54-013",
+    "KS/W55-034",
+    "GU/W57-087",
+    "GU/W57-P09",
+    "GU/W94-082",
+    "GU/W94-082S",
+    "MR/W59-093",
+    "LSS/W69-091",
+    "LSS/W69-091A",
+    "LNJ/W85-030",
+    "KMD/W96-008",
+    "KMD/W96-008MDR",
+    "KMD/W96-057",
+    "KMD/W96-057MDR",
+    "BD/W95-001",
+    "BD/W95-001SSP",
+    "SG/W89-042",
+    "LS/W05-086",
+    "PT/W07-021",
+    "DS/W46-045",
+    "SHS/W56-076",
+    "KNK/W132-096",
+    "KNK/W132-096S",
+    "VRG/WE52-16",
+    "VRG/WE52-16H",
+    "VRG/WE52-P01S",
+    "VRG/WE52-P01EX",
+    "MK/S33-035",
+    "FH/SE03-004",
+    "FH/SE03-004S",
+    "FS/S34-004",
+    "FS/S34-004S",
+    "FS/S34-054",
+    "FS/S34-054S",
+    "PY/S38-120",
+    "PY/S38-125",
+    "KI/S44-104",
+    "GZL/SE33-41",
+    "FGO/S87-031",
+    "FGO/S87-031S",
+    "MAR/S89-038",
+    "MAR/S89-038MR",
+    "TSK/S82-024",
+    "PD/SE32-49",
+    "DG/S02-019",
+    "DG/S02-047",
+    "DG/S02-T08",
+    "DG/S02-069",
+    "DG/S02-094",
+    "KF/S05-045",
+    "MG/S39-072",
+    "TSK/S82-095",
+    "OVL/SE54-41",
+    "OVL/SE54-41OLR",
+    "OVL/SE54-P03S",
+    "TAL/S126-085",
+    "TAL/S126-085S",
+    "IAS/SE55-40",
+    "IAS/SE55-40BNP",
+    "IAS/SE55-40SP"
+   ],
+   "groups": []
+  }
+ }
+}

@@ -1,0 +1,173 @@
+# 黑白双翼 AI 策略配置
+# 格式：段标题 + key = value；卡优先级见 [card <卡ID>] 段
+# 优先级 0-100（50 = 默认中性）
+
+[meta]
+name = 8风少钱
+deck = 【自定义】8风少钱.txt
+
+[card GFL/SZ11-003]
+clock = 70
+
+[card GFL/SZ11-006]
+play = 60
+
+[card GFL/SZ11-010]
+clock = 50
+
+[card GFL/SZ11-013]
+play = 60
+
+[card GFL/SZ11-016]
+clock = 50
+
+[card GFL/SZ11-019]
+clock = 70
+
+[card GFL/SZ11-021]
+clock = 70
+
+[card GFL/SZ11-024]
+clock = 50
+
+[card GFL/SZ11-028]
+clock = 50
+
+[card GFL/SZ11-030]
+clock = 60
+
+[card GFL/SZ11-037]
+clock = 70
+
+[card GFL/SZ11-052]
+clock = 50
+
+[card GFL/SZ11-086]
+play = 70
+
+[card GFL/SZ11-091]
+clock = 50
+
+[battle declaration]
+cards = GFL/SZ11-006:50
+
+[battle order]
+cards = GFL/SZ11-006:30
+
+[combo 0]
+cards = 陨炎苏尔
+[combo 1]
+cards = AK-15
+[combo 2]
+cards = UMP9、陨炎苏尔、RO635
+[combo 3]
+cards = UMP9、陨炎苏尔、IDW
+[combo 4]
+cards = UMP9、陨炎苏尔、AN-94
+[combo 5]
+cards = UMP9、AK-15、RO635
+[combo 6]
+cards = UMP9、AK-15、IDW
+[combo 7]
+cards = UMP9、AK-15、AN-94
+
+[combo_source 1]
+source = 0
+[combo_source 3]
+source = 2
+[combo_source 4]
+source = 2
+[combo_source 6]
+source = 5
+[combo_source 7]
+source = 5
+
+[default opclock]
+prio = 40
+
+[combo_ops 0]
+step = {'op': 'play', 'card': 'GFL/SZ11-086', 'pos': 1}
+step = {'op': 'end'}
+[combo_ops 1]
+step = {'op': 'play', 'card': 'GFL/SZ11-013', 'pos': 1}
+step = {'op': 'end'}
+[combo_ops 2]
+step = {'op': 'play', 'card': 'GFL/SZ11-086', 'pos': 1}
+step = {'op': 'play', 'card': 'GFL/SZ11-006', 'pos': 0}
+step = {'op': 'play', 'card': 'GFL/SZ11-005', 'pos': 2}
+step = {'op': 'end'}
+[combo_ops 3]
+step = {'op': 'play', 'card': 'GFL/SZ11-086', 'pos': 1}
+step = {'op': 'play', 'card': 'GFL/SZ11-006', 'pos': 0}
+step = {'op': 'play', 'card': 'GFL/SZ11-007', 'pos': 2}
+step = {'op': 'end'}
+[combo_ops 4]
+step = {'op': 'play', 'card': 'GFL/SZ11-086', 'pos': 1}
+step = {'op': 'play', 'card': 'GFL/SZ11-006', 'pos': 0}
+step = {'op': 'play', 'card': 'GFL/SZ11-004', 'pos': 2}
+step = {'op': 'end'}
+[combo_ops 5]
+step = {'op': 'play', 'card': 'GFL/SZ11-013', 'pos': 1}
+step = {'op': 'play', 'card': 'GFL/SZ11-006', 'pos': 0}
+step = {'op': 'play', 'card': 'GFL/SZ11-005', 'pos': 2}
+step = {'op': 'end'}
+[combo_ops 6]
+step = {'op': 'play', 'card': 'GFL/SZ11-013', 'pos': 1}
+step = {'op': 'play', 'card': 'GFL/SZ11-006', 'pos': 0}
+step = {'op': 'play', 'card': 'GFL/SZ11-007', 'pos': 2}
+step = {'op': 'end'}
+[combo_ops 7]
+step = {'op': 'play', 'card': 'GFL/SZ11-013', 'pos': 1}
+step = {'op': 'play', 'card': 'GFL/SZ11-006', 'pos': 0}
+step = {'op': 'play', 'card': 'GFL/SZ11-004', 'pos': 2}
+step = {'op': 'end'}
+
+[combo_num 0]
+num = 1
+[combo_num 1]
+num = 2
+[combo_num 2]
+num = 3
+[combo_num 3]
+num = 4
+[combo_num 4]
+num = 5
+[combo_num 5]
+num = 6
+[combo_num 6]
+num = 7
+[combo_num 7]
+num = 8
+
+[combo_cond 0]
+lv = 0
+phase = 主要
+op = 出牌
+[combo_cond 1]
+lv = 0
+phase = 主要
+op = 出牌
+[combo_cond 2]
+lv = 0
+phase = 主要
+op = 出牌
+[combo_cond 3]
+lv = 0
+phase = 主要
+op = 出牌
+[combo_cond 4]
+lv = 0
+phase = 主要
+op = 出牌
+[combo_cond 5]
+lv = 0
+phase = 主要
+op = 出牌
+[combo_cond 6]
+lv = 0
+phase = 主要
+op = 出牌
+[combo_cond 7]
+lv = 0
+phase = 主要
+op = 出牌

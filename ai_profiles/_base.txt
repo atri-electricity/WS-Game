@@ -1,0 +1,153 @@
+# 黑白双翼 AI 基础运行逻辑（所有卡组共用的一层）
+#
+# 三层结构：引擎启发式 → 本文件（基础层）→ 卡组 profile（[meta] inherit = _base，只写差异）
+#
+# 本文件里的内容会被引擎真正执行，分两类：
+#   1) [rule ...] 通用卡规则 —— 按「卡的属性」而不是「卡 ID」设置优先级。
+#      这是卡组无关的常识（L3 该留手、高潮别进时钟、助太刀留手反击…），
+#      卡组层只需写例外。规则按文件顺序生效，后面的覆盖前面的。
+#   2) 可执行参数 —— 直接改变决策阈值。没写的取引擎默认值。
+#
+# 写法：
+#   [rule 名字]
+#   when = 属性 运算符 值, 属性 运算符 值      ← 逗号分隔，全部满足才命中
+#   set  = 优先级键:数值, 优先级键:数值        ← 键取 play/attack/keep/back/
+#                                                front/center/act/clock/encore
+#   可用属性：level cost power soul type color backup brainstorm search support
+#   运算符：= == != >= <= > <     （省略即 =；backup 这类开关属性写 backup=1）
+
+[meta]
+name = _base
+
+# ---- 全局倾向：稳中带压 ----
+# 100 = 中性；调高更积极进攻，调低更保守（会同时抬高攻击门槛）
+aggression = 100
+# 时钟：达到 6 张就不再放（7 张会升级）
+# （clock_hand_min / clock_hand_stop / clock_late_hand 三个死参数已清理：读取端在
+#   「放时计 = 净赚 1 张手牌」的口径确立后就被删，三者十几年没绑过任何决策）
+clock_max = 6
+# 再演（3 费）需要的最低库存
+encore_stock = 3
+# 被超出多少才交助太刀反击 / 反击最多花多少费
+counter_margin = 2000
+counter_max_cost = 99
+# 开潮价值门槛：0 = 不设门槛。标定见 ws/ai_params.py 里该参数的【标定】说明：
+# 原为 60，双 seed 配对扫描显示改成 0 后变体胜率 53.3% → 59.4%（n_eff=379 p=0.000）。
+climax_min_value = 0
+
+# ================================================================
+# 通用卡规则（越靠后优先级越高，写特例请往后放）
+# ================================================================
+
+# 0 级低攻填充卡：适合当时钟素材
+[rule L0低攻当时钟]
+when = type=character, level=0, power<=3000
+set = clock:50
+
+# 高潮卡：绝不进时钟，留手等联动/斩杀
+[rule 高潮卡留手]
+when = type=climax
+set = clock:5, keep:65
+
+# 事件卡：不轻易用，也基本不进时钟
+[rule 事件卡]
+when = type=event
+set = play:55, keep:60, clock:25
+
+# 集中：后排常驻，靠起动效果找卡
+[rule 集中放后排]
+when = brainstorm=1
+set = back:80
+
+# 检索：后排常驻
+[rule 检索放后排]
+when = search=1
+set = back:75
+
+# 应援：后排常驻，给前排加力量
+[rule 应援放后排]
+when = support=1
+set = back:72
+
+# 助太刀：留手用于反击，绝不进时钟
+[rule 助太刀留手]
+when = backup=1
+set = keep:80, clock:10
+
+# 2 级主力：留手，少进时钟
+[rule L2留手]
+when = type=character, level=2
+set = keep:75, clock:10
+
+# 3 级核心：留手等斩杀，绝不进时钟
+[rule L3留手]
+when = type=character, level>=3
+set = keep:85, clock:5
+
+# 高攻低费角色：优先出场
+[rule 高攻低费优先出]
+when = type=character, power>=7000, cost<=1
+set = play:80
+
+# ================================================================
+# 各阶段的说明文字（给人 / LLM 看；可执行项以上面的参数与规则为准）
+# ================================================================
+
+[level 0]
+strategy = 前期以铺场为主：先放后排的检索/集中角色，再补前排。不要为了升级把关键卡放进时钟。
+
+[level 1]
+strategy = 中期建立场面：优先出能站住的角色，保留联动组件。
+
+[level 2]
+strategy = 准备斩杀：保留 L3 角色与关键高潮，不要把它们放进时钟。
+
+[level 3]
+strategy = 全力输出：L3 角色优先登场，高潮配合联动打最大伤害。
+
+[phase clock]
+strategy = 时钟只放多余的低价值卡；时钟达到 6 张后不再放。
+
+[phase main]
+# 铺场优先，其次起动效果找卡，最后才考虑事件卡
+front_fill = 1
+act_eagerness = 0
+event_min_value = 100
+keep_hand = 1
+play_min_value = -999
+back_min_value = 50
+cover_gain = 100
+strategy = 铺场优先，其次起动效果找卡，最后才考虑事件卡。保留 1 张手牌应对反击。
+
+[phase attack]
+# 能打就打：门槛放到最低，让启发式按伤害/存活自行取舍
+attack_min_power = 0
+attack_threshold = 0
+direct_bonus = 100
+frontal_bonus = 300
+side_bonus = 60
+# keep_attacker 原为 100。**实测 0 / 40 / 100 三者几乎完全同行为**
+# （双 seed 各 300 gid 的配对扫描：0 vs 40 净胜分逐 gid 相同 n_eff=0，
+# 0 vs 100 只有 3 个 gid 有差异），只有 ≥200 才明显变差
+# （200 档变体胜率 46.8%，CI [43.9%, 49.6%]，配对 n_eff=179，p<0.001）。
+# 也就是说这里改成 0 并非在修 bug —— 100 在这个配置下无害。
+# 之所以仍与参数表默认值（0）保持一致，只是避免同一语义出现两个默认。
+keep_attacker = 0
+strategy = 打得过就正面攻击，打不过且对面有反噬效果时才改侧击。
+
+[phase climax]
+climax_min_value = 0
+strategy = 有联动人就开对应潮；否则只在价值足够时开。
+
+[phase encore]
+encore_value = 200
+encore_hand_max = 3
+strategy = 高价值角色才值得 3 费再演；手牌充裕时不急。
+
+[battle counter]
+counter_margin = 2000
+counter_max_cost = 99
+strategy = 只有会被击倒时才交助太刀，优先用便宜的那张。
+
+[clock]
+strategy = 优先把低价值、当期用不上的卡放进时钟；高潮卡与 L3 角色不放。

@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  smoke:
+    name: smoke (${{ matrix.python-version }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.14"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Syntax check (compileall)
+        shell: pwsh
+        run: |
+          python -m compileall -q ws tools tests ws_client.py ws_human_client.py ws_ai_client.py ws_headless.py ws_server.py ws_lab.py gui_server.py main.py build_deploy.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install optional online deps
+        run: python -m pip install -r requirements.txt
+
+      - name: Smoke test (no card data required)
+        run: python tests/test_smoke.py
+
+      - name: JP effect parser regression
+        run: python tests/test_jp_effect.py
+
+  mobile-sync:
+    name: android entry adapters present
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tracked android entry adapters
+        shell: pwsh
+        run: |
+          $required = @(
+            "mobile/android/app/src/main/python/m0_main.py",
+            "mobile/android/app/src/main/python/m2_main.py",
+            "mobile/android/app/src/main/python/m3_main.py",
+            "mobile/android/app/src/main/python/m4_main.py",
+            "mobile/sync_engine.py"
+          )
+          foreach ($f in $required) {
+            if (-not (Test-Path $f)) { Write-Error "missing $f"; exit 1 }
+          }
+          Write-Host "android entry adapters OK"
