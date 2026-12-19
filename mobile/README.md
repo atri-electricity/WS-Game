@@ -8,7 +8,7 @@
 >
 > **范围（用户 2026-09-27 口径）**
 > * 卡池**只用 JP**：卡数据与卡图在 App 内走**官网下载**路径（`ws.jp_fetch` + `ws.jp_import.download_images`），
->   **不做 EN/CN 导入**；
+>   **不做本地导入**；
 > * **不含** AI 编辑 / AI 模拟控制台（那是桌面开发工具：`ws_lab.py`、`tools/llm_*`、`ai_profiles`）；
 >   对战用引擎自带启发式 `ws.ai.AIController`；
 > * **App 包内不携带任何卡数据/卡图**（与 `build.bat` 的既有打包政策一致）。
@@ -135,7 +135,7 @@ adb push decks    /sdcard/Android/data/com.wsgame.mobile/files/    # 至少一�
 ```
 
 > 手机端**只认 JP 池**：`jp_data/*.json` 用桌面端「抓取当前系列」得到的那份即可；
-> 不需要 `ws_data`（EN/CN），也不需要 `_cards_en` 相关缓存。
+> 不需要 `ws_data`（本地导入数据），也不需要 `_cards_en` 相关缓存。
 
 ---
 
@@ -579,7 +579,7 @@ PR 卡盒排除、只在选系列后出现）；③`m4_main.search` 漏加 `set_
    AlertDialog 白底；M4e 提亮文字后成了白底白字。改为 `MaterialTheme(colorScheme = darkColorScheme())`，
    对话框/输入框/下拉一并转暗色。
 2. **效果字太浅** —— 详情里效果原文/代码视图 `#C6CCD8` → `#EDEFF3`。
-3. **中文翻译（C 路线）** —— `ws.zh_text.zh_text_for()` 在手机端整体返回 None（A 路线要 EN/CN 池，
+3. **中文翻译（C 路线）** —— `ws.zh_text.zh_text_for()` 在手机端整体返回 None（A 路线要本地导入数据池，
    且内部 `_jp_pool()` 无 GUI 时取不到卡）；改为在 `m4_pool.card_detail` 里直接调
    `ws.zh_desc.describe_card_zh(card)`。抽样 400 张覆盖率 **0 → 395 张（98.75%）**，详情里新增
    「中文效果（引擎语义）」段。
@@ -620,7 +620,7 @@ PR 卡盒排除、只在选系列后出现）；③`m4_main.search` 漏加 `set_
    M3a **没有**加 Pillow（实测不需要）：卡图就是标准 PNG/JPG，Kotlin 侧 `BitmapFactory` 直接解码
    `jp_img/<img>` 即可（`img` 字段已随投影下发，M3b 落地）。
 5. **App 包体**：只含引擎源码 + CPython 运行时（无卡数据/卡图）⇒ 预计几十 MB 量级。
-6. **不含**的桌面功能（明确排除）：AI 编辑、AI 模拟控制台、EN/CN 一键导入、联机服务器内置。
+6. **不含**的桌面功能（明确排除）：AI 编辑、AI 模拟控制台、本地一键导入、联机服务器内置。
 7. **中文文案层（M3a 实测：未触发，M4 再说）**：M3a 界面显示的是**卡面日文原名**（投影自带）＋硬编码的
    中文 UI 文案，全程没有 import `ws/zh_text.py` / `ws/zh_desc.py`（那两个仍带 tkinter 依赖）。
    M4 卡池浏览若要中文卡面描述，再给 Chaquopy 加 `pip { install("zhconv") }` 并解决 `import ws_client` 依赖。
@@ -633,7 +633,7 @@ PR 卡盒排除、只在选系列后出现）；③`m4_main.search` 漏加 `set_
 |---|---|
 | `mobile/setup_android_toolchain.ps1` | 一键装工具链（JDK17/SDK34/adb/Gradle，免管理员；幂等） |
 | `mobile/verify_on_device.ps1` | 一键真机验收（安装→push 数据→autorun→收 `WSM0` logcat；`-Adb` 可换 adb） |
-| `mobile/headless_game.py` | 无头对战（桌面/手机通用入口；`--local` 才加载 EN/CN） |
+| `mobile/headless_game.py` | 无头对战（桌面/手机通用入口；`--local` 才加载本地导入数据） |
 | `_m0_pool_parity.py` | 无头卡池 vs 桌面卡池**等价性**校验（M1 验收：三份池张数/卡组/抽样 200 张指纹/四处 helper） |
 | `mobile/m2_download.py` | M2 抓取层（列系列/抓系列+卡图/删系列/磁盘占用；手机端 `m2_main.py` 直接复用它） |
 | `mobile/m3_room.py` | M3 进程内房间 `LocalRoom` + `M3Session`（复用 `ws/proxy.py::ProxyController`，桌面手机同一份） |
@@ -643,6 +643,6 @@ PR 卡盒排除、只在选系列后出现）；③`m4_main.search` 漏加 `set_
 | `_m3_verify_m3c.py` | M3c **演出验证**：推进对局到伤害弹窗就停下、连拍截图（只在自家 App 前台时截图） |
 | `_m0_syntax_check.py` | 用 `ast` 按 **Python 3.13** 语法检查整个 `ws/` 包 + 列出三方依赖（Chaquopy 兼容性） |
 | `_diag_m1_dup_source.py` | 同一卡号在多个 `CardData.txt` 里的解析对比（定位 EN 缓存问题时用） |
-| `_diag_m1_en_cache.py` | EN/CN 缓存签名 / 分片索引自检 |
+| `_diag_m1_en_cache.py` | 本地导入缓存签名 / 分片索引自检 |
 | `_diag_m1_star_ops.py` | 统计池里残留的 `*Xxx` 原始 token（未实现 op）影响面 |
 | `_diag_m1_parity_diff.py` | 两张卡逐字段 diff（parity 失败时定位到具体字段） |

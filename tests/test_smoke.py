@@ -19,6 +19,12 @@ import random
 import sys
 import tempfile
 
+try:  # CI 的 Windows runner 默认 cp1252 控制台，需要显式 UTF-8 输出
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)

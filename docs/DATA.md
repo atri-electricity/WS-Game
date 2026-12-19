@@ -29,7 +29,7 @@
 | `parse_status_cache.json` | 官网卡解析状态缓存 | 自动生成，不入库 |
 | `train_data/` | 自对弈数据、训练产物、AI 反馈/纠正日志 | `tools/` 训练流程生成，不入库 |
 
-## 2. 本地 EN / CN 数据目录（`data_paths.json`）
+## 2. 本地导入数据目录（`data_paths.json`）
 
 ```json
 {
@@ -44,7 +44,7 @@
   选到 `StreamingAssets` 上层或选进某个具体系列子目录都不对。
 - `macro_lib`：可选宏库文件路径（`CommonEffects*.txt`）；没有宏库也能解析不含宏的卡。
 - `csm_deck`：可选，单个额外卡组文件。
-- 不区分 CN / EN 两套路径（同一套官方卡号，中文覆盖来自同目录数据）。
+- 本地数据统一放在一个目录（同一套官方卡号，中文覆盖来自同目录数据）。
 - 开始页「数据目录…」可配置 / 修改；留空 = 不加载本地数据。
 
 `data_paths.json` 里的路径是**客户端本机的绝对路径**。如果联机服务器运行在另一台机器，
@@ -56,7 +56,7 @@
 load(jp=True, local=True, with_decks=True)
   ├─ load_jp()      jp_data/<eid>.json → Card（经 ws.jp_import）
   ├─ load_local()   data_paths.en_cards 下的 CardData.txt + ws_data/ 下的副本
-  ├─ merge()        先铺本地 EN/CN，再按 (前缀, kind) 用 jp 覆盖；默认 jp 优先
+  ├─ merge()        先铺本地导入数据，再按 (前缀, kind) 用 jp 覆盖；默认 jp 优先
   │                 数据源选择存于 jp_data/series_source.json（如 "GFL/SZ11|main": "en"）
   │                 若某 (前缀, kind) 标明 en 但本地完全没有 → 回退 jp
   └─ collect_decks() 官方 DefaultDecks（本地目录同级）+ decks/（自定义，≥40 张标正常，否则标「不足」）
@@ -88,7 +88,7 @@ load(jp=True, local=True, with_decks=True)
 | `WS_MACRO_LIB` | `tools/` 训练/评估脚本 | 宏库路径（默认取 `data_paths.json.macro_lib`） |
 | `WS_CSM_DATA` | `tools/` | 单个 CSM `CardData.txt` 路径（可选） |
 | `WS_CSM_DECK` | `tools/` | CSM 卡组路径（可选） |
-| `WS_FULL_ROOT` | `tools/` | 本地 EN/CN 数据根（含 `Cards/`、`DefaultDecks/`；默认 `en_cards` 上一级） |
+| `WS_FULL_ROOT` | `tools/` | 本地导入数据根（含 `Cards/`、`DefaultDecks/`；默认 `en_cards` 上一级） |
 | `DEEPSEEK_API_KEY` / `WS_LLM_API_KEY` | LLM 教练 / 标注 | DeepSeek API key（也可写本地 `llm_config.json`） |
 
 `tools/selfplay.py --data` 可选 `csm`（默认，需要 `WS_CSM_DATA` + `WS_CSM_DECK`）、`full`（本地全卡池）、

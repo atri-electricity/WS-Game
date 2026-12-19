@@ -77,6 +77,6 @@ git status --short
 
 ## 报告问题
 
-- 用 GitHub Issues，附：复现步骤、期望/实际、Python 版本、数据来源（官网日文 / 本地 EN/CN）、卡号或卡组（可脱敏）。
+- 用 GitHub Issues，附：复现步骤、期望/实际、Python 版本、数据来源（官网日文 / 本地导入）、卡号或卡组（可脱敏）。
 - 规则争议请引用官方规则书或官方 FAQ 的条文。
 - 安全问题请按 [SECURITY.md](SECURITY.md) 私下报告，不要公开 issue。

@@ -3,6 +3,12 @@
 import sys
 import os
 
+try:  # CI 的 Windows runner 默认 cp1252 控制台，需要显式 UTF-8 输出
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ws.jp_effect import parse_jp_abilities
 

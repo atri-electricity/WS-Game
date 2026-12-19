@@ -10,7 +10,7 @@
 
 - 卡池路径默认取根目录 `data_paths.json` / `WS_DATA_ROOT`；训练/评估脚本可用环境变量覆盖：
   `WS_MACRO_LIB`、`WS_CSM_DATA`、`WS_CSM_DECK`、`WS_FULL_ROOT`。
-- `selfplay.py --data`：`csm`（默认；需 `WS_CSM_DATA` + `WS_CSM_DECK`）、`full`（本地 EN/CN 全卡池）、
+- `selfplay.py --data`：`csm`（默认；需 `WS_CSM_DATA` + `WS_CSM_DECK`）、`full`（本地导入数据全卡池）、
   `jp`（`jp_data/` 官网日文池）、`all`。
 - 训练数据 / 输出写到 `train_data/`（不入库）；权重默认写到 `ws/*.json`（已随仓库提供若干种子权重）。
 - 工具需要本地卡池与数据，**不在 CI 中运行**；CI 只保证语法编译。

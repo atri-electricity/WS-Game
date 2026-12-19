@@ -2994,7 +2994,7 @@ key = ( Σ _lane_payoff(order[t], t),      # 击倒 > 直击空位 > 五五开 >
 
 | 池 | Assist 能力 | body 无加值 | 说明 |
 |---|---|---|---|
-| full(EN/CN) | 2183 | 47（2%） | 多为 `GainSoul` / `GainLevel` / `GainAbility`（**非加力型**应援，不是缺数值） |
+| full(本地导入数据) | 2183 | 47（2%） | 多为 `GainSoul` / `GainLevel` / `GainAbility`（**非加力型**应援，不是缺数值） |
 | csm | 7 | 0 | — |
 
 ⇒ **没有普遍的解析缺口**。对照组的正常加力应援长这样：`GainPower ['1500']`、
